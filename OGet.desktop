@@ -1,0 +1,13 @@
+#!/usr/bin/env xdg-open
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OGet
+GenericName=Secure Multi-File Downloader
+Comment=Authorised multi-URL downloader with dry-run, integrity reports, and resume — utility core tool
+Exec=OGet
+Icon=/usr/share/icons/Owl.png
+Terminal=true
+Categories=OCore;
+Keywords=download;fetch;verify;integrity;owlsec;
+StartupNotify=true

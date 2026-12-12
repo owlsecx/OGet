@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oget"
+version = "1.1"
+description = "Authorised secure multi-file downloader (dry-run, resume, integrity reports)"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0" }
+authors = [{ name = "khaled.s.haddad" }]
+dependencies = ["requests", "urllib3"]
+
+[project.optional-dependencies]
+extras = ["tqdm", "cryptography", "fake-useragent"]
+
+[project.urls]
+Homepage = "https://owlsec.org"
+
+[project.scripts]
+OGet = "oget.entry_point:main"
+
+[tool.setuptools]
+packages = ["oget"]

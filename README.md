@@ -1,59 +1,166 @@
-# 🦉 OGet
+<h1 align="center">🦉 OGet</h1>
+
+<p align="center"><b>Secure Multi-File Downloader</b><br/>
+multi-URL · dry-run default · resume · proxy · rate limit · integrity reports · optional encryption</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0c10?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Category-OCore-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-Source_by_2027-red?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Part%20of-OwlSec%20Toolkit-7b5ea7?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Version-1.1-cyan?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OCore-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Deps-requests%20%2B%20optional-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-1.1-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
-> **OGet** — Secure Multi-File Downloader
+<p align="center">
+  <a href="https://github.com/owlsecx/OGet/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://owlsec.org"><b>owlsec.org</b></a>
+</p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Use only on systems you own or have explicit written permission to test. Unauthorised use is illegal.
+> ⚠️ **AUTHORISED USE ONLY** — Download only from sources you are permitted to fetch. Dry-run is the default; real downloads require `--live`. Unauthorised use is illegal.
 
 ---
 
 ## 📌 Overview
 
-OGet is a secure multi-file downloader for authorised retrieval workflows. It supports URL lists, resume, integrity verification, proxies, and optional post-download encryption, with a defensive safety posture that favours dry-run and gated external fetches. Integrity reports help operators prove what was collected.
+> 🔓 **OGet is fully open source.** The complete source code is published in this
+> repository under the GNU GPL-3.0. Nothing is hidden: read it, build it, audit it.
+
+OGet is a careful command-line downloader. It fetches one or many URLs
+concurrently, but defaults to a **dry-run** (HEAD probe, no write) so you see
+what would happen first. It resumes interrupted transfers, honours a proxy and a
+rate limit, writes an integrity/checksum report, and can encrypt saved files.
+
+---
+
+## 💭 Why I built this
+
+`wget`/`curl` are great until you want to pull a list of URLs at once, resume
+cleanly, get a checksum report, and — crucially — preview exactly what will be
+fetched and where it lands before committing. I wanted a downloader that is
+safe-by-default (dry-run unless I say `--live`), gates external URLs, and
+produces an integrity report I can hand over, without a pile of flags. That is
+OGet.
 
 ---
 
 ## ✨ Features
 
-- Multi-URL download from CLI args or a URL list file
-- Concurrent threads with resume for interrupted transfers
-- Integrity verification and download reporting
-- HTTP/SOCKS proxy and optional stealth mode
-- Optional encrypt-after-download and decrypt helpers
-- Background/daemon mode for long retrieval jobs
+- **Multi-URL** concurrent downloads (list or `--file`)
+- **Dry-run by default** (HEAD probe, no write); `--live` to actually download
+- **Resume** partial transfers; **proxy** and **rate-limit** support
+- **Integrity / checksum** report and download **history**
+- Optional **encryption** of saved files (via `cryptography`)
+- Optional progress bars (`tqdm`) and UA rotation (`fake-useragent`)
+- Interactive menu + non-interactive CLI
 
 ---
 
 ## ⚙️ Requirements
 
 - **Linux**
-- **No Python installation needed** — runs as a standalone executable
+- Prebuilt binary: no Python needed
+- From source: Python 3.8+ and [requests](https://pypi.org/project/requests/)
+- Optional: `tqdm` (progress bars), `cryptography` (encrypted downloads), `fake-useragent`
+
+---
+
+## 📥 Install / Download
+
+**Prebuilt Linux x86-64 binary** — download `OGet` from the
+[v1.0 release](https://github.com/owlsecx/OGet/releases/tag/v1.0):
+
+```bash
+chmod +x OGet
+./OGet --help
+```
+
+**From source:**
+
+```bash
+git clone https://github.com/owlsecx/OGet.git
+cd OGet
+python3 -m oget --help        # run in place
+pip install .                  # or install the `OGet` command
+```
 
 ---
 
 ## 🚀 Usage
 
 ```bash
-./OGet -u https://example.com/file.bin -o ./downloads
-./OGet -f urls.txt -t 8 --resume --verify
-./OGet -u https://example.com/a.bin -e -p socks5://127.0.0.1:9050
-./OGet --help
+OGet                                         # interactive menu
+OGet --urls https://host/a.bin https://host/b.bin --dry-run
+OGet --urls https://host/a.bin --live --resume --verify
+OGet -f urls.txt -o downloads/ --live
+OGet --version            # print version and exit
 ```
+
+`--help` lists every option.
+
+---
+
+## 🗂️ Project layout
+
+A Python package (`oget/`):
+
+```
+LICENSE
+README.md
+pyproject.toml
+.gitignore
+OGet.desktop
+oget/
+oget/__init__.py
+oget/__main__.py
+oget/banner.py
+oget/cli_non_interactive.py
+oget/config.py
+oget/core_download.py
+oget/dependency_checks.py
+oget/encryption.py
+oget/entry_point.py
+oget/help.py
+oget/helpers.py
+oget/history.py
+oget/http_session_factory.py
+oget/interactive_download_config.py
+oget/main_menu.py
+oget/modules.py
+oget/rate_limiter.py
+oget/run_downloads.py
+oget/terminal_colors.py
+oget/user_agent_pool.py
+oget/worker_thread.py
+```
+
+---
+
+## 🔍 Transparency
+
+OGet is fully open source: the complete code is in this repository, so you can read
+exactly what it does. **No telemetry, no analytics, no licence check-in.** It uses the Python standard library plus requests; tqdm, cryptography and fake-useragent are optional.
+Verify it yourself — read the source.
+
+Release signing, GPL compliance and vulnerability reporting:
+[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+
+---
+
+## 🤝 Feedback
+
+Found a bug or have an idea? Open an
+[issue](https://github.com/owlsecx/OGet/issues). Pull requests are welcome.
 
 ---
 
 ## 📦 Part of OwlSec Toolkit
 
-This tool is part of the **OwlSec** suite — a collection of 275+ security and privacy tools.
+OGet is part of the **OwlSec Toolkit**: 275+ original security and privacy tools,
+shipped in [Owl OS](https://github.com/owlsecx/owl-os).
 
 🔗 [owlsec.org](https://owlsec.org)
 
@@ -61,31 +168,6 @@ This tool is part of the **OwlSec** suite — a collection of 275+ security and 
 
 ## ©️ License
 
-© 2026 Owlsec LLC. All rights reserved — source will be published by 1 January 2027.
+© 2026 Khaled.s.Haddad / Owlsec LLC
 
-*Tools are distributed as pre-built executables until their source is published, by 1 January 2027 at the latest.*
-
----
-
-## 🔍 Verification & Transparency
-
-This tool is a pre-built executable until its source is published. These files let you see exactly what is inside it,
-without the source:
-
-- [`SBOM.cdx.json`](SBOM.cdx.json) — CycloneDX inventory: SHA-256 of this
-  binary, bundled CPython version, and every bundled library with its exact
-  version and license. Feed it to Grype, Trivy or Dependency-Track to audit
-  our dependencies for CVEs yourself.
-- [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) — the full license text
-  of every third-party component, extracted from this binary.
-
-**No telemetry, no analytics, no licence check-in.** This tool does not phone
-home. Verify that claim yourself:
-
-```bash
-sudo strace -f -e trace=network ./OGet --help   # watch every network call
-firejail --net=none ./OGet --help               # deny the network entirely
-```
-
-Release signing, GPL compliance and vulnerability reporting:
-[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+Released under the [GNU General Public License v3.0](LICENSE).
