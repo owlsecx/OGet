@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from .terminal_colors import C, color
 
-VERSION = "1.1"
+VERSION = "1.0"
 
 
 def banner():
