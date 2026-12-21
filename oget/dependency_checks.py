@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 def _require(pkg, install_hint):
-    import importlib
+    import importlib.util
     if importlib.util.find_spec(pkg) is None:
         print(f"\033[91m  [✘] Missing package: {pkg}\033[0m")
         print(f"\033[93m  [!] Install with: {install_hint}\033[0m")
