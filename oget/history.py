@@ -15,6 +15,22 @@ HISTORY_FILE = LOG_DIR / "history.json"
 _hist_lock   = threading.Lock()
 
 
+def _history_url(value):
+    """Keep the origin only. Paths and queries may contain access tokens."""
+    from urllib.parse import urlsplit
+    try:
+        parsed = urlsplit(value if "://" in value else "//" + value)
+        host = parsed.hostname
+        if not host or any(ch in host for ch in ("@", "\\", "%")):
+            return "[REDACTED]"
+        if ":" in host:
+            host = "[" + host + "]"
+        port = f":{parsed.port}" if parsed.port is not None else ""
+        return (parsed.scheme + "://" if parsed.scheme else "") + host + port
+    except (ValueError, TypeError, AttributeError):
+        return "[REDACTED]"
+
+
 def log_download(url: str, path: str, size: int, status: str, checksum: Optional[str] = None):
     with _hist_lock:
         try:
@@ -23,7 +39,7 @@ def log_download(url: str, path: str, size: int, status: str, checksum: Optional
                 history = json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
             history.append({
                 "timestamp": stamp(),
-                "url":       url,
+                "_history_url(url)":       _history_url(url),
                 "path":      str(path),
                 "size":      size,
                 "status":    status,
