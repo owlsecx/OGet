@@ -39,7 +39,7 @@ def log_download(url: str, path: str, size: int, status: str, checksum: Optional
                 history = json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
             history.append({
                 "timestamp": stamp(),
-                "_history_url(url)":       _history_url(url),
+                "url":       _history_url(url),
                 "path":      str(path),
                 "size":      size,
                 "status":    status,
@@ -79,7 +79,9 @@ def show_history(limit: int = 30):
         st    = entry.get("status", "?")
         s_clr = C.GREEN if st == "ok" else C.RED
         sz    = fmt_bytes(entry.get("size", 0))
-        fname = Path(entry.get("path", "")).name or entry.get("url", "")[:35]
+        # Older versions accidentally used the function call as a field name.
+        url = entry.get("url") or entry.get("_history_url(url)", "")
+        fname = Path(entry.get("path") or "").name or (_history_url(url)[:35] if url else "")
         sha   = entry.get("sha256", "")
         sha_s = color(f"  SHA: {sha[:16]}…", C.DIM) if sha else ""
         print(
