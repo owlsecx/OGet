@@ -56,7 +56,7 @@ def decrypt_file(enc_path: str, key: bytes) -> bool:
         fernet   = Fernet(key)
         data     = Path(enc_path).read_bytes()
         dec_data = fernet.decrypt(data)
-        out_path = enc_path.removesuffix(".enc") if enc_path.endswith(".enc") else enc_path + ".dec"
+        out_path = enc_path[:-len(".enc")] if enc_path.endswith(".enc") else enc_path + ".dec"
         Path(out_path).write_bytes(dec_data)
         print(color(f"  [✔] Decrypted → {out_path}", C.GREEN))
         logger.info("Decrypted: %s → %s", enc_path, out_path)
