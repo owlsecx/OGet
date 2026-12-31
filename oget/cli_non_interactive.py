@@ -63,8 +63,11 @@ def cli_main(args: argparse.Namespace):
         clear_history(); return
 
     if args.decrypt:
-        key = load_or_generate_key()
-        decrypt_file(args.decrypt, key); return
+        if not os.path.isfile(args.decrypt):
+            alert(f"File not found: {args.decrypt}"); sys.exit(1)
+        if not decrypt_file(args.decrypt, load_or_generate_key()):
+            sys.exit(1)
+        return
 
     # Override config with CLI flags
     if args.output_dir:   cfg["output_dir"]   = args.output_dir
@@ -89,12 +92,14 @@ def cli_main(args: argparse.Namespace):
 
     # Collect URLs
     urls: List[str] = []
+    bad_urls = 0
     if args.urls:
         for u in args.urls:
             if validate_url(u):
                 urls.append(u)
             else:
                 alert(f"Skipping invalid URL: {u}", "MED")
+                bad_urls += 1
 
     if args.file:
         if not os.path.exists(args.file):
@@ -110,7 +115,7 @@ def cli_main(args: argparse.Namespace):
         sys.exit(1)
 
     key = load_or_generate_key() if args.encrypt else None
-    run_downloads(
+    good, failed = run_downloads(
         urls       = urls,
         output_dir = cfg["output_dir"],
         cfg        = cfg,
@@ -126,3 +131,5 @@ def cli_main(args: argparse.Namespace):
         print(color(f"  [✔] Integrity report → {rep}", C.GREEN))
     except Exception as exc:
         alert(f"Integrity report skipped: {exc}", "LOW")
+    if failed or bad_urls or good < len(urls):
+        sys.exit(1)

@@ -67,17 +67,20 @@ def run_downloads(
         signal.signal(signal.SIGINT, old_handler)
 
     ok_count   = sum(1 for _, s in results if s)
+    dry        = bool(cfg.get("dry_run"))
     fail_count = len(results) - ok_count
 
     print()
     print(color("─" * 64, C.CYAN))
     section("Summary")
     print(f"    {color('Total    :', C.CYAN)} {color(str(len(urls)), C.WHITE)}")
-    print(f"    {color('Success  :', C.CYAN)} {color(str(ok_count),   C.GREEN + C.BOLD if ok_count else C.DIM)}")
+    print(f"    {color('Reachable:' if dry else 'Success  :', C.CYAN)} {color(str(ok_count),   C.GREEN + C.BOLD if ok_count else C.DIM)}")
     print(f"    {color('Failed   :', C.CYAN)} {color(str(fail_count), C.RED + C.BOLD if fail_count else C.DIM)}")
     print(f"    {color('Output   :', C.CYAN)} {color(output_dir, C.DIM)}")
     if encrypt:
         print(f"    {color('Encrypted:', C.CYAN)} {color('Yes (.enc)', C.YELLOW)}")
+    if dry:
+        print(f"    {color('Dry run: nothing was downloaded (add --live, or switch it off in the settings).', C.YELLOW)}")
     print()
     print(color("─" * 64, C.CYAN))
     print()

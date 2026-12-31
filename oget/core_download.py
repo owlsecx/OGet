@@ -51,7 +51,7 @@ def download_file(
             f"    status={probe.get('status')}  len={probe.get('content_length')}  "
             f"type={probe.get('content_type')}", C.DIM))
         log_download(url, "", 0, "dry_run")
-        return True
+        return str(probe.get("status")).startswith(("http_2", "http_3"))
 
     if not cfg.get("allow_external", False) and not _is_local_url(url):
         safe_print(color(
@@ -67,6 +67,9 @@ def download_file(
     filename = sanitize_filename(raw_name) if raw_name else f"oget_{int(time.time())}"
     output_path = os.path.join(output_dir, filename)
 
+    # unfinished data has its own name; a complete file is never touched half way
+    part_path = output_path + ".part"
+
     prefix = color(f"  [{index}/{total}]", C.CYAN)
 
     for attempt in range(1, retry + 1):
@@ -75,8 +78,8 @@ def download_file(
             headers = get_headers()
 
             resume_pos = 0
-            if resume and os.path.exists(output_path):
-                resume_pos = os.path.getsize(output_path)
+            if resume and os.path.exists(part_path):
+                resume_pos = os.path.getsize(part_path)
                 if resume_pos > 0:
                     headers["Range"] = f"bytes={resume_pos}-"
                     if not stealth:
@@ -86,10 +89,9 @@ def download_file(
 
             # Handle 206 Partial Content for resumed downloads
             if resume_pos > 0 and r.status_code == 416:
-                # Server says range not satisfiable → file already complete
-                safe_print(color(f"  [=] Already complete: {filename}", C.YELLOW))
-                log_download(url, output_path, resume_pos, "already_done")
-                return True
+                # the unfinished file does not fit to this address any more: start again
+                os.unlink(part_path)
+                continue
 
             r.raise_for_status()
 
@@ -130,7 +132,7 @@ def download_file(
             t_start     = time.monotonic()
             downloaded  = resume_pos
 
-            with open(output_path, write_mode) as fh:
+            with open(part_path, write_mode) as fh:
                 for chunk in r.iter_content(chunk_size=chunk_size):
                     if chunk:
                         fh.write(chunk)
@@ -143,7 +145,13 @@ def download_file(
             if bar:
                 bar.close()
 
+            # the server said how long the file is: less than that is no success
+            if total_size and not r.headers.get("content-encoding") and downloaded != total_size + resume_pos:
+                raise requests.exceptions.ConnectionError(
+                    f"incomplete: {downloaded} of {total_size + resume_pos} bytes")
+
             elapsed = max(time.monotonic() - t_start, 0.001)
+            os.replace(part_path, output_path)
             size    = os.path.getsize(output_path)
             speed   = (size - resume_pos) / elapsed
 
@@ -153,7 +161,7 @@ def download_file(
                 safe_print(f"    {color('Speed:', C.CYAN)} {color(fmt_speed(speed), C.WHITE)}")
 
             checksum = None
-            if verify:
+            if verify or encrypt:
                 checksum = sha256_file(output_path)
                 if not stealth:
                     safe_print(f"    {color('SHA256:', C.CYAN)} {color(checksum, C.DIM)}")
@@ -177,7 +185,7 @@ def download_file(
             return True
 
         except requests.exceptions.HTTPError as exc:
-            code = exc.response.status_code if exc.response else "?"
+            code = exc.response.status_code if exc.response is not None else "?"
             safe_print(color(f"  [✘] HTTP {code}: {url}", C.RED))
             logger.warning("HTTP %s: %s", code, url)
             # No retry on 4xx client errors (except 429)
@@ -198,6 +206,8 @@ def download_file(
 
         except requests.exceptions.ConnectionError as exc:
             safe_print(color(f"  [✘] Connection error (attempt {attempt}/{retry}): {url}", C.RED))
+            if "ncomplete" in str(exc):
+                safe_print(color("      incomplete: the server closed before the whole file was sent", C.RED))
             logger.warning("Connection [%d/%d]: %s %s", attempt, retry, url, exc)
 
         except requests.exceptions.Timeout:

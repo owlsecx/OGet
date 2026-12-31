@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .interrupt import single_interrupt
 import sys
 
 from .cli_non_interactive import build_arg_parser, cli_main
@@ -9,6 +10,7 @@ from .main_menu import main_menu
 from .terminal_colors import C, color
 
 def main():
+    single_interrupt()
     parser = build_arg_parser()
     args   = parser.parse_args()
 
