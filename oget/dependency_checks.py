@@ -44,16 +44,17 @@ except Exception:
 LOG_DIR  = Path.home() / ".oget"
 
 
-LOG_DIR.mkdir(exist_ok=True)
-
-
-_log_file = LOG_DIR / "oget.log"
+try:
+    LOG_DIR.mkdir(exist_ok=True)
+    _log_handler = logging.FileHandler(LOG_DIR / "oget.log", encoding="utf-8")
+except OSError:
+    _log_handler = logging.NullHandler()
 
 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s  %(levelname)-8s  %(message)s",
-    handlers=[logging.FileHandler(_log_file, encoding="utf-8")],
+    handlers=[_log_handler],
 )
 
 
